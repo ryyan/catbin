@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F3F3F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0A0A0B" media="(prefers-color-scheme: dark)">
+  <title>catbin | Client-side encrypted pastebin</title>
+  <meta name="description" content="A static, zero-server, client-side encrypted pastebin.">
+  <link rel="icon" href="./favicon.ico">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="#" id="logo-link">catbin</a></h1>
+  </header>
+
+  <main>
+    <article>
+      <header id="url-meter" hidden>
+        <div id="url-meter-track" role="progressbar" aria-label="URL size budget" aria-valuemin="0" aria-valuemax="32000" aria-valuenow="0" data-tier="idle"></div>
+        <ol aria-hidden="true">
+          <li>0</li>
+          <li>2k</li>
+          <li>4k</li>
+          <li>8k</li>
+          <li>32k</li>
+        </ol>
+        <div id="url-meter-meta">
+          <p id="url-tier-tip" aria-live="polite">2k SMS/QR · 8k chat · 32k browser</p>
+          <div>
+            <output id="url-counter">0 / 32,000 URL chars</output>
+            <small id="compression-note" hidden></small>
+          </div>
+        </div>
+      </header>
+
+      <section id="encrypt-section" aria-label="New paste" hidden>
+        <textarea id="encrypt-text" aria-label="Paste content" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-protonpass-ignore="true" data-keeper-ignore="true" data-form-type="other" placeholder="Paste text here..."></textarea>
+        <footer>
+          <div role="group" aria-label="Encryption key">
+            <div>
+              <!-- Outside a <form> with autocomplete="new-password" and vendor ignore
+                   attributes to discourage password managers while masking reliably in all browsers -->
+              <label for="compose-key">Key</label>
+              <div>
+                <input id="compose-key" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-protonpass-ignore="true" data-keeper-ignore="true" data-form-type="other">
+                <button id="toggle-compose-key" type="button" aria-label="Show key" aria-pressed="false">Show</button>
+              </div>
+            </div>
+            <button id="encrypt-submit" type="button" disabled>Encrypt</button>
+          </div>
+          <output id="encrypt-status">Key is never included in the URL.</output>
+        </footer>
+      </section>
+
+      <section id="decrypt-section" aria-label="Encrypted paste" hidden>
+        <aside id="share-strip" aria-label="Share encrypted link" hidden>
+          <div>
+            <input id="share-url" type="url" readonly aria-label="Encrypted paste URL">
+            <button id="copy-link" type="button">Copy link</button>
+          </div>
+          <output id="share-status" hidden></output>
+        </aside>
+
+        <div id="locked-panel">
+          <div role="group" aria-label="Decryption key">
+            <div>
+              <label for="unlock-key">Key</label>
+              <div>
+                <input id="unlock-key" type="password" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-protonpass-ignore="true" data-keeper-ignore="true" data-form-type="other">
+                <button id="toggle-unlock-key" type="button" aria-label="Show key" aria-pressed="false">Show</button>
+              </div>
+            </div>
+            <button id="decrypt-submit" type="button">Unlock</button>
+          </div>
+          <output id="decrypt-status"></output>
+        </div>
+
+        <div id="unlocked-panel" hidden>
+          <textarea id="decrypt-text" aria-label="Decrypted content" readonly autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-protonpass-ignore="true" data-keeper-ignore="true" data-form-type="other"></textarea>
+          <footer>
+            <div>
+              <menu>
+                <li><button id="copy-text" type="button">Copy text</button></li>
+                <li><button id="copy-link-unlocked" type="button" data-secondary>Copy link</button></li>
+              </menu>
+              <output id="decrypt-plaintext-stats"></output>
+            </div>
+            <output id="unlocked-status" hidden></output>
+          </footer>
+        </div>
+      </section>
+
+      <section id="error-section" aria-label="Invalid link" hidden>
+        <p id="error-message" role="alert">Invalid or incomplete link.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <p>Encrypted in your browser. Nothing is sent to a server.</p>
+    <p><small>AES-256-GCM, HKDF-SHA-512 key commitment, PBKDF2-SHA-512 (1,000,000 iterations), 128-bit salt, 96-bit IV, PADMÉ padding.</small></p>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
